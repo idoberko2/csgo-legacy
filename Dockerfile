@@ -17,9 +17,17 @@ RUN mkdir -p /opt/csgo-plugins && \
     # SourceMod 1.12 stable
     curl -sSL -o /opt/csgo-plugins/sourcemod.tar.gz \
     "https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7223-linux.tar.gz" && \
-    # NoLobbyReservation plugin (compiled .smx)
-    curl -sSL -o /opt/csgo-plugins/nolobbyreservation.smx \
-    "https://github.com/nuxencs/NoLobbyReservation/releases/download/v0.0.1/nolobbyreservation.smx"
+    # NoLobbyReservation plugin (compiled .smx from vanz666 0.0.2)
+    curl -sSL -o /opt/csgo-plugins/nolobby.zip \
+    "https://github.com/vanz666/NoLobbyReservation/releases/download/0.0.2/nolobbyreservation.zip" && \
+    apt-get update && apt-get install -y unzip && \
+    unzip /opt/csgo-plugins/nolobby.zip -d /opt/csgo-plugins/ext && \
+    mv /opt/csgo-plugins/ext/addons/sourcemod/plugins/nolobbyreservation.smx /opt/csgo-plugins/nolobbyreservation.smx && \
+    rm -rf /opt/csgo-plugins/nolobby.zip /opt/csgo-plugins/ext && \
+    # Fixed gamedata from eldoradoel fork for CS:GO Legacy
+    curl -sSL -o /opt/csgo-plugins/nolobbyreservation.games.txt \
+    "https://github.com/eldoradoel/NoLobbyReservation/raw/refs/heads/master/csgo/addons/sourcemod/gamedata/nolobbyreservation.games.txt" && \
+    apt-get purge -y unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 
 # Custom entrypoint that handles SteamCMD, plugin install, steam.inf patch, and server launch
 COPY entrypoint-csgo.sh /entrypoint-csgo.sh

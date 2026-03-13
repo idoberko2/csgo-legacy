@@ -24,6 +24,7 @@ if [ "${SRCDS_STOP_UPDATE:-0}" -eq 0 ]; then
         +quit
 
     # Copy steamclient libraries
+    mkdir -p ./.steam/sdk32 ./.steam/sdk64
     cp -f ./steamcmd/linux32/steamclient.so ./.steam/sdk32/steamclient.so 2>/dev/null || true
     cp -f ./steamcmd/linux64/steamclient.so ./.steam/sdk64/steamclient.so 2>/dev/null || true
 else
@@ -58,6 +59,12 @@ if [ -d "${CSGO_DIR}" ]; then
         echo ">> Installing NoLobbyReservation plugin..."
         mkdir -p ${CSGO_DIR}/addons/sourcemod/plugins
         cp -f ${PLUGINS_DIR}/nolobbyreservation.smx ${CSGO_DIR}/addons/sourcemod/plugins/
+        
+        # Fixed gamedata from eldoradoel fork for CS:GO Legacy
+        if [ -f "${PLUGINS_DIR}/nolobbyreservation.games.txt" ]; then
+            mkdir -p ${CSGO_DIR}/addons/sourcemod/gamedata
+            cp -f ${PLUGINS_DIR}/nolobbyreservation.games.txt ${CSGO_DIR}/addons/sourcemod/gamedata/
+        fi
     fi
 else
     echo ">> WARNING: ${CSGO_DIR} not found. Plugins cannot be installed."
