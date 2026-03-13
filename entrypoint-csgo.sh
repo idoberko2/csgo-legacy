@@ -14,13 +14,17 @@ if [ ! -d "./steamcmd" ]; then
     rm /tmp/steamcmd.tar.gz
 fi
 
-if [ "${SRCDS_STOP_UPDATE:-0}" -eq 0 ]; then
+# If SRCDS_STOP_UPDATE is 0, OR if the server binary is missing, we must update/download.
+if [ "${SRCDS_STOP_UPDATE:-0}" -eq 0 ] || [ ! -f "./srcds_run" ]; then
+    if [ ! -f "./srcds_run" ]; then
+        echo ">> srcds_run not found. Forcing update even if SRCDS_STOP_UPDATE=1..."
+    fi
     echo ">> Updating CS:GO server files (AppID: 740)..."
     mkdir -p ./steamapps
     ./steamcmd/steamcmd.sh \
-        +login anonymous \
         +force_install_dir /home/container \
-        +app_update 740 \
+        +login anonymous \
+        +app_update 740 validate \
         +quit
 
     # Copy steamclient libraries
@@ -58,6 +62,7 @@ if [ -d "${CSGO_DIR}" ]; then
     if [ -f "${PLUGINS_DIR}/nolobbyreservation.smx" ]; then
         echo ">> Installing NoLobbyReservation plugin..."
         mkdir -p ${CSGO_DIR}/addons/sourcemod/plugins
+        mkdir -p ${CSGO_DIR}/addons/sourcemod/gamedata
         cp -f ${PLUGINS_DIR}/nolobbyreservation.smx ${CSGO_DIR}/addons/sourcemod/plugins/
         
         # Fixed gamedata from eldoradoel fork for CS:GO Legacy
@@ -90,14 +95,16 @@ exec ./srcds_run \
     -game csgo \
     -console \
     -port ${SRCDS_PORT:-27015} \
-    +ip 0.0.0.0 \
+    -ip 0.0.0.0 \
+    -usercon \
+    +sv_lan 0 \
     -tickrate ${SRCDS_TICKRATE:-128} \
     +map ${SRCDS_STARTMAP:-de_dust2} \
     +mapgroup ${SRCDS_MAPGROUP:-mg_active} \
     +maxplayers ${SRCDS_MAXPLAYERS:-14} \
     -maxplayers_override ${SRCDS_MAXPLAYERS:-14} \
     +sv_setsteamaccount ${SRCDS_TOKEN} \
-    +rcon_password "${SRCDS_RCONPW}" \
-    +sv_password "${SRCDS_PW}" \
+    +rcon_password ${SRCDS_RCONPW} \
+    +sv_password ${SRCDS_PW} \
     -norestart \
     +tv_port ${SRCDS_TV_PORT:-27020}
