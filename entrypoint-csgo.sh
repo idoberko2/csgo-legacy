@@ -101,6 +101,8 @@ exec ./srcds_run \
     -tickrate ${SRCDS_TICKRATE:-128} \
     +map ${SRCDS_STARTMAP:-de_dust2} \
     +mapgroup ${SRCDS_MAPGROUP:-mg_active} \
+    +hostname "${SRCDS_HOSTNAME:-[MBR] Counter-Strike}" \
+    +mp_match_end_restart 1 \
     +maxplayers ${SRCDS_MAXPLAYERS:-14} \
     -maxplayers_override ${SRCDS_MAXPLAYERS:-14} \
     +sv_setsteamaccount ${SRCDS_TOKEN} \
